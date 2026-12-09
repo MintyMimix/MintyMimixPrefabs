@@ -99,6 +99,7 @@ public class TriviaPlayerPodium : UdonSharpBehaviour
                 if (Utilities.IsValid(_cachedRegisteredPlayer) && _cachedRegisteredPlayer.isLocal)
                 {
                     triviaManager._localIsPlaying = true;
+                    triviaManager._localPodium = this;
                     triviaManager.PlayAudioAtPoint(transform.position, TriviaManagerAudioClips.EnterGame);
                     for (int i = 0; i < triviaManager._registeredPodiums.Count; i++)
                     {
@@ -109,8 +110,8 @@ public class TriviaPlayerPodium : UdonSharpBehaviour
                             podium.buttonClaim[b].gameObject.SetActive(podium == this && b == 1);
                             if (podium == this) { podium.buttonClaim[b].InteractionText = CAPTION_EXIT; }
                         }
-
                     }
+                    if (Utilities.IsValid(triviaManager.ButtonAnswers)) { for (int i = 0; i < triviaManager.ButtonAnswers.Length; i++) { triviaManager.ButtonAnswers[i].interactable = true; } }
                 }
                 else
                 {
@@ -128,29 +129,32 @@ public class TriviaPlayerPodium : UdonSharpBehaviour
             bool answerIsVisible = _cachedRegisteredPlayer != null && _cachedRegisteredPlayer.isLocal;
             answerIsVisible = answerIsVisible || triviaManager._otherPlayersVisible || !triviaManager._localIsPlaying;
             DataList answerList = triviaManager.GetCurrentAnswers();
-            int answerCnt = answerList.Count;
-            for (int i = 0; i < TxtAnswer.Length; i++)
+            if (answerList != null)
             {
-                if (selectedAnswer < 0) { TxtAnswer[i].text = "-"; TxtAnswer[i].color = Color.white; }
-                else if (!answerIsVisible) { TxtAnswer[i].text = "?"; TxtAnswer[i].color = Color.white; }
-                else
+                int answerCnt = answerList.Count;
+                for (int i = 0; i < TxtAnswer.Length; i++)
                 {
-                    if (answerCnt == 2)
-                    {
-                        TxtAnswer[i].text = selectedAnswer == 0 ? "T" : "F";
-                    }
+                    if (selectedAnswer < 0) { TxtAnswer[i].text = "-"; TxtAnswer[i].color = Color.white; }
+                    else if (!answerIsVisible) { TxtAnswer[i].text = "?"; TxtAnswer[i].color = Color.white; }
                     else
                     {
-                        TxtAnswer[i].text = ((char)('A' + selectedAnswer)).ToString();
+                        if (answerCnt == 2)
+                        {
+                            TxtAnswer[i].text = selectedAnswer == 0 ? "T" : "F";
+                        }
+                        else
+                        {
+                            TxtAnswer[i].text = ((char)('A' + selectedAnswer)).ToString();
+                        }
+                        TxtAnswer[i].color = Color.white;
                     }
-                    TxtAnswer[i].color = Color.white;
                 }
-            }
-            triviaManager.SetPodiumPlyCircleParent(this, selectedAnswer);
-            for (int i = 0; i < buttonAnswer.Length; i++)
-            {
-                if (selectedAnswer == i && answerIsVisible) { renderersButtonAnswer[i].materials[1].EnableKeyword("_EMISSION"); }
-                else { renderersButtonAnswer[i].materials[1].DisableKeyword("_EMISSION"); }
+                triviaManager.SetPodiumPlyCircleParent(this, selectedAnswer);
+                for (int i = 0; i < buttonAnswer.Length; i++)
+                {
+                    if (selectedAnswer == i && answerIsVisible) { renderersButtonAnswer[i].materials[1].EnableKeyword("_EMISSION"); }
+                    else { renderersButtonAnswer[i].materials[1].DisableKeyword("_EMISSION"); }
+                }
             }
             _selectedAnswer = selectedAnswer;
         }
@@ -160,7 +164,7 @@ public class TriviaPlayerPodium : UdonSharpBehaviour
     private bool CreatePhotoRenderTexture()
     {
         if (photoRT != null) return true;
-        RenderTexture newRenderTexture = new RenderTexture(1280, 720, 1, RenderTextureFormat.ARGB32);
+        RenderTexture newRenderTexture = new RenderTexture(640, 640, 1, RenderTextureFormat.ARGB32);
         if (newRenderTexture == null) return false;
         if (!newRenderTexture.Create())
         {
@@ -269,6 +273,8 @@ public class TriviaPlayerPodium : UdonSharpBehaviour
         if (_cachedRegisteredPlayer == null || !_cachedRegisteredPlayer.isLocal) { return; }
         _cachedRegisteredPlayer = null;
         triviaManager._localIsPlaying = false;
+        triviaManager._localPodium = null;
+        if (Utilities.IsValid(triviaManager.ButtonAnswers)) { for (int i = 0; i < triviaManager.ButtonAnswers.Length; i++) { triviaManager.ButtonAnswers[i].interactable = false; } }
         triviaManager.PlayAudioAtPoint(transform.position, TriviaManagerAudioClips.ExitGame);
         SetPodiumOwner(-1);
         for (int i = 0; i < triviaManager._registeredPodiums.Count; i++)

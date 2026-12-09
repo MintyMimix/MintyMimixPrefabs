@@ -76,6 +76,8 @@ public class TriviaManager : UdonSharpBehaviour
     private Transform[] PanelCategories = new Transform[0];
     private TMP_Text[] TxtCategories = new TMP_Text[0];
     private Toggle[] ToggleAnswers = new Toggle[0];
+    internal Button[] ButtonAnswers = new Button[0];
+
     private VRCTweenHandle[] _TweenAnswers = new VRCTweenHandle[0];
     private const int MAX_CATEGORIES_PER_PANEL = 6;
     private Transform ImageArrowRefresh;
@@ -86,6 +88,7 @@ public class TriviaManager : UdonSharpBehaviour
     private DataList _registeredAnswerPlyCircle = new DataList();
     internal bool _localIsPlaying = false;
     internal bool _localRequestedPlay = false;
+    internal TriviaPlayerPodium _localPodium = null;
 
     private void Start()
     {
@@ -97,11 +100,14 @@ public class TriviaManager : UdonSharpBehaviour
         PanelTemplateAnswerPlyCircle.gameObject.SetActive(false);
         TxtAnswers = new TMP_Text[PanelAnswers.Length];
         ToggleAnswers = new Toggle[PanelAnswers.Length];
+        ButtonAnswers = new Button[PanelAnswers.Length];
         _TweenAnswers = new VRCTweenHandle[PanelAnswers.Length];
         for (int i = 0; i < PanelAnswers.Length; i++)
         {
             TxtAnswers[i] = PanelAnswers[i].GetComponentInChildren<TMP_Text>(true);
-            ToggleAnswers[i] = PanelAnswers[i].GetComponent<Toggle>();
+            ToggleAnswers[i] = PanelAnswers[i].GetComponentInChildren<Toggle>(true);
+            ButtonAnswers[i] = PanelAnswers[i].GetComponent<Button>();
+            ButtonAnswers[i].interactable = false;
             _TweenAnswers[i] = PanelAnswers[i].TweenScale(Vector3.one * 1.5f, 0.1f, VRCTweenEase.Linear).SetLoops(2, VRCTweenLoopType.Yoyo).Pause();
         }
         ImageArrowRefresh = ButtonRefresh.transform.GetChild(0).GetChild(0).GetChild(0);
@@ -671,4 +677,24 @@ public class TriviaManager : UdonSharpBehaviour
         audioSource.Play();
     }
 
+    public void SetAnswerA()
+    {
+        if (!_localIsPlaying || _localPodium == null) { return; }
+        _localPodium.SelectAnswerA();
+    }
+    public void SetAnswerB()
+    {
+        if (!_localIsPlaying || _localPodium == null) { return; }
+        _localPodium.SelectAnswerB();
+    }
+    public void SetAnswerC()
+    {
+        if (!_localIsPlaying || _localPodium == null) { return; }
+        _localPodium.SelectAnswerC();
+    }
+    public void SetAnswerD()
+    {
+        if (!_localIsPlaying || _localPodium == null) { return; }
+        _localPodium.SelectAnswerD();
+    }
 }
